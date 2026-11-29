@@ -87,6 +87,24 @@ export default async function SignagePage({ params }: Props) {
         </div>
       </section>
 
+      {item.sections?.map((section, sectionIndex) => (
+        <section className="signage-detail-section section" key={section.title}>
+          <div className="wrap">
+            <div className="home-section-index"><span className="home-orange-dot" /> CHANNEL SIGN / {String(sectionIndex + 1).padStart(2, '0')}</div>
+            <h2>{section.title}<span className="home-orange">.</span></h2>
+            <p className="signage-detail-intro">{section.intro}</p>
+            <div className="signage-detail-grid">
+              {section.options.map((option) => (
+                <article className="signage-detail-card" key={option.title}>
+                  <h3>{option.title}</h3>
+                  <p>{option.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+
       <section className="signage-projects section">
         <div className="wrap">
           <div className="home-section-index"><span className="home-orange-dot" /> REAL INSTALLATIONS</div>
