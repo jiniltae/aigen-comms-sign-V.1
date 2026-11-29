@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { getSignageCategory, signageCategories } from '@/lib/signage-categories';
+import SignageOptionIllustration from './SignageOptionIllustration';
 import './signage.css';
 
 export const dynamic = 'force-dynamic';
@@ -96,6 +97,8 @@ export default async function SignagePage({ params }: Props) {
             <div className="signage-detail-grid">
               {section.options.map((option) => (
                 <article className="signage-detail-card" key={option.title}>
+                  <div className="signage-option-image"><SignageOptionIllustration title={option.title} /></div>
+                  <span className="signage-option-caption">제작 방식 이해를 위한 개념 이미지</span>
                   <h3>{option.title}</h3>
                   <p>{option.body}</p>
                 </article>
