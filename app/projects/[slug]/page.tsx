@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
+import ProjectGallery from './ProjectGallery';
 
 export const dynamic = 'force-dynamic';
 
@@ -108,36 +109,7 @@ export default async function Detail({
       <section className="detail-gallery">
         <div className="wrap">
           {project.images.length > 0 ? (
-            <div className="detail-gallery-list">
-              {project.images.map((image, index) => (
-                <figure
-                  className="detail-figure"
-                  key={image.id}
-                >
-                  <div className="detail-image-frame">
-                    <img
-                      src={image.url}
-                      alt={image.alt || project.title}
-                      loading={
-                        index === 0 ? 'eager' : 'lazy'
-                      }
-                    />
-                  </div>
-
-                  <figcaption>
-                    <span>
-                      {String(index + 1).padStart(2, '0')}
-                      {' / '}
-                      {String(project.images.length).padStart(2, '0')}
-                    </span>
-
-                    <span>
-                      {image.alt || project.title}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <ProjectGallery title={project.title} images={project.images.map(image => ({ id: image.id, url: image.url, alt: image.alt }))} />
           ) : (
             <div className="detail-no-images">
               <strong>AIGEN COMMS</strong>
