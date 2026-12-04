@@ -30,27 +30,26 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
       <div className="detail-gallery-list">
         {images.map((image, index) => (
           <figure className="detail-figure" key={image.id}>
-            <button type="button" className="detail-image-frame detail-image-open" onClick={() => setActive(index)} aria-label={`${image.alt || title} 원본 사진 크게 보기`}>
-              <img src={image.url} alt={image.alt || title} loading={index === 0 ? 'eager' : 'lazy'} />
+            <button type="button" className="detail-image-frame detail-image-open" onClick={() => setActive(index)} onContextMenu={(event) => event.preventDefault()} aria-label={`${title} 시공 사진 ${index + 1} 크게 보기`}>
+              <img src={image.url} alt={`${title} 시공 사진 ${index + 1}`} draggable={false} onContextMenu={(event) => event.preventDefault()} loading={index === 0 ? 'eager' : 'lazy'} />
               <span className="detail-image-zoom">크게 보기 ↗</span>
             </button>
-            <figcaption><span>{String(index + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span><span>{image.alt || title}</span></figcaption>
+            <figcaption><span>{String(index + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span></figcaption>
           </figure>
         ))}
       </div>
       {active !== null && (
-        <div className="detail-lightbox" role="dialog" aria-modal="true" aria-label="시공 사진 원본 보기" onClick={close}>
+        <div className="detail-lightbox" role="dialog" aria-modal="true" aria-label="시공 사진 확대 보기" onClick={close} onContextMenu={(event) => event.preventDefault()}>
           <div className="detail-lightbox-toolbar" onClick={event => event.stopPropagation()}>
             <span>{String(active + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span>
-            <a href={images[active].url} target="_blank" rel="noopener noreferrer">원본 새 탭 ↗</a>
             <button type="button" onClick={close} aria-label="사진 닫기">닫기 ✕</button>
           </div>
           <div className="detail-lightbox-content" onClick={event => event.stopPropagation()}>
             {images.length > 1 && <button type="button" className="detail-lightbox-prev" onClick={() => move(-1)} aria-label="이전 사진">‹</button>}
-            <img src={images[active].url} alt={images[active].alt || title} />
+            <img src={images[active].url} alt={`${title} 시공 사진 ${active + 1}`} draggable={false} onContextMenu={(event) => event.preventDefault()} />
             {images.length > 1 && <button type="button" className="detail-lightbox-next" onClick={() => move(1)} aria-label="다음 사진">›</button>}
           </div>
-          <p>{images[active].alt || title}</p>
+
         </div>
       )}
     </>
