@@ -1907,3 +1907,12 @@ body { -webkit-font-smoothing:antialiased; }
 .portfolio-result-summary { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:-18px 0 28px; color:#747470; font-size:11px; font-weight:700; letter-spacing:.12em; }
 .portfolio-result-summary strong { color:#202020; font-size:11px; white-space:nowrap; }
 @media(max-width:750px) { .portfolio-result-summary { margin:-6px 0 25px; } }
+
+/* Portfolio image preservation: never crop installation photos. */
+.home-work-image,.portfolio-image{background:#eeefec}
+.home-work-image img,.portfolio-image img{object-fit:contain;object-position:center center}
+/* Detail images use their native aspect ratio at every breakpoint. */
+.detail-image-frame,.detail-figure:first-child .detail-image-frame{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;min-height:0;background:#f4f4f1}
+.detail-image-frame img{display:block;width:auto;max-width:100%;height:auto;max-height:1000px;object-fit:contain;object-position:center;transition:none}
+.detail-figure:hover .detail-image-frame img{transform:none}
+@media(max-width:768px){.detail-image-frame,.detail-figure:first-child .detail-image-frame{aspect-ratio:auto}.detail-image-frame img{width:auto;max-width:100%;height:auto;max-height:none}}
