@@ -105,22 +105,6 @@ export default async function Detail({
         </div>
       </section>
 
-      {/* PROJECT GALLERY */}
-      <section className="detail-gallery">
-        <div className="wrap">
-          {project.images.length > 0 ? (
-            <ProjectGallery title={project.title} images={project.images.map(image => ({ id: image.id, url: image.url, alt: image.alt }))} />
-          ) : (
-            <div className="detail-no-images">
-              <strong>AIGEN COMMS</strong>
-              <p>
-                등록된 프로젝트 이미지가 없습니다.
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* PROJECT DESCRIPTION */}
       {project.description && (
         <section className="detail-description">
@@ -141,6 +125,22 @@ export default async function Detail({
           </div>
         </section>
       )}
+
+      {/* PROJECT GALLERY */}
+      <section className="detail-gallery">
+        <div className="wrap">
+          {project.images.length > 0 ? (
+            <ProjectGallery title={project.title} images={project.images.map(image => ({ id: image.id, url: image.url, alt: image.alt }))} />
+          ) : (
+            <div className="detail-no-images">
+              <strong>AIGEN COMMS</strong>
+              <p>
+                등록된 프로젝트 이미지가 없습니다.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* BOTTOM NAVIGATION */}
       <section className="detail-bottom">
