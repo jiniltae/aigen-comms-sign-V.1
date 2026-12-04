@@ -1916,3 +1916,21 @@ body { -webkit-font-smoothing:antialiased; }
 .detail-image-frame img{display:block;width:auto;max-width:100%;height:auto;max-height:1000px;object-fit:contain;object-position:center;transition:none}
 .detail-figure:hover .detail-image-frame img{transform:none}
 @media(max-width:768px){.detail-image-frame,.detail-figure:first-child .detail-image-frame{aspect-ratio:auto}.detail-image-frame img{width:auto;max-width:100%;height:auto;max-height:none}}
+
+/* Project gallery: preserve photos, fill odd final row and open originals. */
+.detail-gallery-list .detail-figure:last-child:nth-child(even){grid-column:1 / -1}
+.detail-gallery-list .detail-figure:last-child:nth-child(even) .detail-image-frame{min-height:0}
+.detail-gallery-list .detail-figure:last-child:nth-child(even) .detail-image-frame img{max-height:780px}
+.detail-image-open{appearance:none;border:0;padding:0;cursor:zoom-in;position:relative;font:inherit;color:inherit}
+.detail-image-open:focus-visible{outline:3px solid #ef6b3b;outline-offset:4px}
+.detail-image-zoom{position:absolute;bottom:16px;right:16px;padding:8px 12px;background:rgba(0,0,0,.72);color:white;font-size:12px;pointer-events:none}
+.detail-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(12,13,15,.97);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.detail-lightbox-toolbar{position:absolute;top:12px;left:16px;right:16px;display:flex;align-items:center;gap:20px;justify-content:flex-end;font-size:13px}
+.detail-lightbox-toolbar span{margin-right:auto}
+.detail-lightbox-toolbar a{color:white;text-decoration:underline}
+.detail-lightbox-toolbar button{color:white;background:transparent;border:1px solid #777;padding:8px 14px;cursor:pointer}
+.detail-lightbox-content{width:100%;max-width:1500px;height:min(82vh,1000px);display:flex;align-items:center;justify-content:center;gap:12px}
+.detail-lightbox-content img{width:auto;max-width:calc(100% - 110px);height:auto;max-height:100%;object-fit:contain}
+.detail-lightbox-content button{flex:0 0 44px;width:44px;height:48px;border:1px solid #777;background:#262626;color:white;font-size:32px;cursor:pointer}
+.detail-lightbox>p{font-size:12px;color:#bbb;text-align:center;margin-top:12px}
+@media(max-width:768px){.detail-gallery-list{grid-template-columns:1fr}.detail-gallery-list .detail-figure,.detail-gallery-list .detail-figure:last-child:nth-child(even){grid-column:auto}.detail-lightbox{padding:12px}.detail-lightbox-content{gap:5px}.detail-lightbox-content button{flex-basis:30px;width:30px}.detail-lightbox-content img{max-width:calc(100% - 70px)}.detail-lightbox-toolbar{gap:10px}}
