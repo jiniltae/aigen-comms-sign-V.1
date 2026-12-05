@@ -155,9 +155,9 @@ where: {
           <div className="home-service-list" aria-label="간판 제작 서비스">
             {categories.slice(1).map((category, index) => (
               <Link
-                aria-label={`${category} 시공 사례 보기`}
+                aria-label={`${category} 제작 방식과 시공 사례 보기`}
                 href={
-                  '/projects?category=' +
+                  '/signage/' +
                   encodeURIComponent(category)
                 }
                 className="home-service-row"
