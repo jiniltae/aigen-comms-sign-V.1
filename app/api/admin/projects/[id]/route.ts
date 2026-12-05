@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isAdmin, unauthorized } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { Prisma } from '@prisma/client';
 
 export const runtime = 'nodejs';
 
@@ -52,7 +53,7 @@ export async function PATCH(
     Object.keys(parsed.data).length === 0
   ) {
     return NextResponse.json(
-      { error: 'Invalid project data' },
+      { error: !parsed.success ? `입력값 오류: ${parsed.error.issues.map(issue => issue.path.join('.') || '요청').join(', ')}` : '수정할 항목이 없습니다.' },
       { status: 400 }
     );
   }
@@ -103,11 +104,11 @@ export async function PATCH(
     return NextResponse.json(project);
   } catch (error) {
     console.error('Project update failed', error);
-
-    return NextResponse.json(
-      { error: 'Unable to update project' },
-      { status: 400 }
-    );
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') return NextResponse.json({ error: '영문 주소가 다른 프로젝트와 중복됩니다.' }, { status: 409 });
+      if (error.code === 'P2025') return NextResponse.json({ error: '수정할 프로젝트를 찾을 수 없습니다. 목록을 새로고침해 주세요.' }, { status: 404 });
+    }
+    return NextResponse.json({ error: '서버에서 수정 내용을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.' }, { status: 500 });
   }
 }
 

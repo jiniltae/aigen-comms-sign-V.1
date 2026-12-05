@@ -455,6 +455,7 @@ export default function Admin() {
 
   function startEdit(project: Project) {
     setEditing(project);
+    window.setTimeout(() => document.getElementById('project-edit-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
     setEditPhotos(
       [...project.images].sort(
         (a, b) => (a.sort ?? 0) - (b.sort ?? 0)
@@ -487,14 +488,17 @@ export default function Admin() {
         }
       );
 
-      if (!r.ok) throw new Error('수정 저장 실패');
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        throw new Error(data.error || `수정 저장 실패 (HTTP ${r.status})`);
+      }
 
       setEditing(null);
       setEditPhotos([]);
       await loadData();
       setMessage('시공 사례 수정 완료');
-    } catch {
-      setMessage('수정 실패: 입력값 또는 영문 주소 중복을 확인하세요.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : '수정 저장 실패');
     } finally {
       setBusy(false);
     }
@@ -867,6 +871,7 @@ export default function Admin() {
           {editing && (
             <form
               key={editing.id}
+              id="project-edit-form"
               className="form"
               onSubmit={saveEdit}
               style={{ marginTop: 40 }}
