@@ -18,9 +18,13 @@ type ProjectItem = {
 export default async function Projects({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; page?: string }>;
 }) {
-  const { category } = await searchParams;
+  const { category, page } = await searchParams;
+  const requestedPage = /^\d+$/.test(page || '') ? Math.max(1, Number(page)) : 1;
+  const PAGE_SIZE = 12;
+  let total = 0;
+  let currentPage = requestedPage;
   const activeCategory =
     category && categories.includes(category)
       ? category
@@ -30,13 +34,16 @@ export default async function Projects({
   let loadError = false;
 
   try {
+    const where = {
+      published: true,
+      ...(activeCategory !== '전체' ? { OR: [{ category: activeCategory }, { secondaryCategories: { has: activeCategory } }] } : {}),
+    };
+    total = await db.project.count({ where });
+    currentPage = Math.min(requestedPage, Math.max(1, Math.ceil(total / PAGE_SIZE)));
     const rows = await db.project.findMany({
-      where: {
-        published: true,
-        ...(activeCategory !== '전체'
-          ? { OR: [{ category: activeCategory }, { secondaryCategories: { has: activeCategory } }] }
-          : {}),
-      },
+      where,
+      skip: (currentPage - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
       include: {
         images: {
           orderBy: { sort: 'asc' },
@@ -80,7 +87,7 @@ export default async function Projects({
               아이젠컴즈의 시공 프로젝트를 소개합니다.
             </p>
             <span>
-              {String(items.length).padStart(2, '0')} PROJECTS
+              {String(total).padStart(2, '0')} PROJECTS
             </span>
           </div>
         </div>
@@ -122,47 +129,26 @@ export default async function Projects({
               <p>잠시 후 다시 시도해 주세요.</p>
             </div>
           ) : items.length > 0 ? (
-            <div className="portfolio-grid">
-              {items.map((project, index) => (
-                <Link
-                  key={project.slug}
-                  href={'/projects/' + project.slug}
-                  className="portfolio-card"
-                >
-                  <div className="portfolio-image">
-                    {project.image ? (
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="portfolio-placeholder">
-                        AIGEN COMMS
-                      </div>
-                    )}
-                    <span className="portfolio-image-arrow">
-                      ↗
-                    </span>
-                  </div>
-
-                  <div className="portfolio-card-info">
-                    <div>
-                      <small>
-                        {project.category}
-                        {project.region
-                          ? ` / ${project.region}`
-                          : ''}
-                      </small>
-                      <h2>{project.title}</h2>
+            <>
+              <div className="portfolio-grid">
+                {items.map((project, index) => (
+                  <Link key={project.slug} href={'/projects/' + project.slug} className="portfolio-card">
+                    <div className="portfolio-image">
+                      {project.image ? <img src={project.image} alt={project.title} loading="lazy" /> : <div className="portfolio-placeholder">AIGEN COMMS</div>}
+                      <span className="portfolio-image-arrow">↗</span>
                     </div>
-                    <span>
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    <div className="portfolio-card-info"><div><small>{project.category}{project.region ? ` / ${project.region}` : ''}</small><h2>{project.title}</h2></div><span>{String((currentPage - 1) * PAGE_SIZE + index + 1).padStart(2, '0')}</span></div>
+                  </Link>
+                ))}
+              </div>
+              {total > PAGE_SIZE && (
+                <nav className="portfolio-pagination" aria-label="시공 사례 페이지">
+                  {Array.from({ length: Math.ceil(total / PAGE_SIZE) }, (_, i) => i + 1).map(n => (
+                    <Link key={n} href={`/projects?${activeCategory !== '전체' ? `category=${encodeURIComponent(activeCategory)}&` : ''}page=${n}`} aria-current={n === currentPage ? 'page' : undefined} className={n === currentPage ? 'active' : ''}>{n}</Link>
+                  ))}
+                </nav>
+              )}
+            </>
           ) : (
             <div className="portfolio-empty">
               <h2>등록된 시공 사례가 없습니다.</h2>
