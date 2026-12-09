@@ -32,6 +32,7 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
           <figure className="detail-figure" key={image.id}>
             <button type="button" className="detail-image-frame detail-image-open" onClick={() => setActive(index)} onContextMenu={(event) => event.preventDefault()} aria-label={`${title} 시공 사진 ${index + 1} 크게 보기`}>
               <img src={image.url} alt={`${title} 시공 사진 ${index + 1}`} draggable={false} onContextMenu={(event) => event.preventDefault()} loading={index === 0 ? 'eager' : 'lazy'} />
+              <span className="aigen-photo-watermark" aria-hidden="true">AIGEN COMMS</span>
               <span className="detail-image-zoom">크게 보기 ↗</span>
             </button>
             <figcaption><span>{String(index + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span></figcaption>
@@ -46,7 +47,7 @@ export default function ProjectGallery({ images, title }: { images: GalleryImage
           </div>
           <div className="detail-lightbox-content" onClick={event => event.stopPropagation()}>
             {images.length > 1 && <button type="button" className="detail-lightbox-prev" onClick={() => move(-1)} aria-label="이전 사진">‹</button>}
-            <img src={images[active].url} alt={`${title} 시공 사진 ${active + 1}`} draggable={false} onContextMenu={(event) => event.preventDefault()} />
+            <div className="aigen-lightbox-watermarked"><img src={images[active].url} alt={`${title} 시공 사진 ${active + 1}`} draggable={false} onContextMenu={(event) => event.preventDefault()} /><span className="aigen-photo-watermark" aria-hidden="true">AIGEN COMMS</span></div>
             {images.length > 1 && <button type="button" className="detail-lightbox-next" onClick={() => move(1)} aria-label="다음 사진">›</button>}
           </div>
 
