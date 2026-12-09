@@ -1952,3 +1952,11 @@ body { -webkit-font-smoothing:antialiased; }
 .navigation-progress.is-active span{animation:aigen-progress 1.15s ease-in-out infinite}
 @keyframes aigen-progress{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
 @media(prefers-reduced-motion:reduce){.navigation-progress.is-active span{animation:none;transform:none;width:100%}}
+
+/* Local service coverage: SEO/GEO content with mobile-friendly layout */
+.home-local-service{background:#fff;border-bottom:1px solid #e5e5e2;padding:32px 0 36px}
+.home-local-service .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.home-local-service p{margin:0;font-size:14px;color:#666;line-height:1.8}
+.home-local-service h2{margin:0;font-size:clamp(19px,2.6vw,30px);font-weight:800;line-height:1.5;letter-spacing:-.04em;word-break:keep-all}
+.home-local-service a{display:inline-block;margin-top:4px;font-weight:700;color:#df522e;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:750px){.home-local-service{padding:26px 0}.home-local-service h2{font-size:20px}}
