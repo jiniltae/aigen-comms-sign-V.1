@@ -65,7 +65,6 @@ where: {
     description: '채널간판, 스카시간판, 갈바간판, 돌출간판, 창문시트 등 간판 디자인·제작·시공 서비스',
     serviceType: categories.slice(1),
     provider: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
-    areaServed: { '@type': 'Place', name: '대한민국' },
     url: absoluteUrl('/'),
   };
 
