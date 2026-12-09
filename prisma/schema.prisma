@@ -13,6 +13,7 @@ model Project {
   slug        String         @unique
   title       String
   category    String
+  secondaryCategories String[] @default([])
   region      String?
   description String         @db.Text
   published   Boolean        @default(false)
