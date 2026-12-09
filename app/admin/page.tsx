@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import BulkImporter from './BulkImporter';
 
 type Photo = {
   id?: string;
@@ -781,6 +782,7 @@ export default function Admin() {
 
       {tab === 'projects' && (
         <>
+          <BulkImporter existingSlugs={projects.map(p => p.slug)} onFinished={() => loadData()} />
           <form className="form" onSubmit={createProject}>
             <h3>시공 사례 신규 등록</h3>
 
