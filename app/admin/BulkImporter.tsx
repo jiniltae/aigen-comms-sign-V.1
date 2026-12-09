@@ -114,10 +114,17 @@ export default function BulkImporter({existingSlugs,onFinished}:{existingSlugs:s
       setStatus((created+1)+'/'+rows.length+' '+row.title+' 사진 '+(j+1)+'/'+candidates.length+' 업로드 중');
       if(p.bytes.byteLength>8*1024*1024){failures.push(row.title+': '+p.name+' 8MB 초과');failed=true;break;}
       const type=/\.png$/i.test(p.name)?'image/png':/\.webp$/i.test(p.name)?'image/webp':'image/jpeg';
-      const form=new FormData();form.append('file',new File([new Blob([Uint8Array.from(p.bytes)])],p.name,{type}));
-      const response=await fetch('/api/admin/upload',{method:'POST',body:form});
-      if(!response.ok){failures.push(row.title+': 사진 업로드 실패 ('+response.status+')');failed=true;break;}
-      const result=await response.json();uploaded.push({url:result.url,alt:noext(p.name)});
+      const sign=await fetch('/api/admin/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:p.name,size:p.bytes.byteLength,type})});
+      if(!sign.ok){failures.push(row.title+': 업로드 주소 발급 실패 ('+sign.status+')');failed=true;break;}
+      const result=await sign.json();
+      let response:Response;
+      try {
+        response=await fetch(result.uploadUrl,{method:'PUT',headers:{'Content-Type':type,'Cache-Control':'public,max-age=31536000,immutable'},body:new Blob([Uint8Array.from(p.bytes)],{type})});
+      } catch {
+        failures.push(row.title+': R2 직접 업로드 연결 실패 (버킷 CORS 설정 확인)');failed=true;break;
+      }
+      if(!response.ok){failures.push(row.title+': R2 직접 업로드 실패 ('+response.status+')');failed=true;break;}
+      uploaded.push({url:result.url,alt:noext(p.name)});
     }
     if(failed)continue;
     const response=await fetch('/api/admin/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
