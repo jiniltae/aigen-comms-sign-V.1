@@ -1,10 +1,18 @@
 
 
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { serviceAreas } from '@/lib/service-areas';
 import { db } from '@/lib/db';
 import { categories } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: '간판 디자인·제작·시공 전문 | 아이젠컴즈 AIGEN COMMS',
+  description: '아이젠컴즈는 서울 마포구·영등포구·서대문구·종로구·은평구에서 채널간판, 스카시간판, 돌출간판 등 간판 디자인·제작·시공을 진행합니다. 시공 사례와 견적 문의.',
+  alternates: { canonical: '/' },
+};
 
 
 
@@ -51,9 +59,21 @@ where: {
     console.error('Failed to load homepage projects:', error);
   }
 
+  const serviceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: '간판 디자인·제작·시공',
+    description: '채널간판, 스카시간판, 갈바간판, 돌출간판, 창문시트 등 간판 디자인·제작·시공 서비스',
+    serviceType: categories.slice(1),
+    provider: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+    areaServed: ['마포구', '영등포구', '서대문구', '종로구', '은평구'].map(name => ({ '@type': 'AdministrativeArea', name: `서울특별시 ${name}` })),
+    url: absoluteUrl('/'),
+  };
+
   return (
 
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema).replace(/</g, '\\u003c') }} />
       {/* HERO */}
       <section className="home-hero">
         <div className="wrap home-hero-inner">
@@ -103,6 +123,16 @@ where: {
             <span>SCROLL TO EXPLORE ↓</span>
             <span>SEOUL, SOUTH KOREA</span>
           </div>
+        </div>
+      </section>
+
+      <section className="home-local-service" aria-label="간판 제작 및 시공 가능 지역">
+        <div className="wrap">
+          <p>아이젠컴즈 간판 제작·시공 가능 지역</p>
+          <h2>서울 마포구 · 영등포구 · 서대문구 · 종로구 · 은평구</h2>
+          <p>채널간판, 스카시간판, 돌출간판, 갈바간판 등 간판 디자인부터 제작과 현장 시공까지 상담합니다.</p>
+          <div className="area-chips">{serviceAreas.map(area => <Link key={area.slug} href={`/areas/${area.slug}`}>{area.district} 간판 ↗</Link>)}</div>
+          <Link href="/quote">간판 제작·시공 견적 문의 ↗</Link>
         </div>
       </section>
 

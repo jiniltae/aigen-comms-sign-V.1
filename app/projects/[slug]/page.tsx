@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import ProjectGallery from './ProjectGallery';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const project = await db.project.findFirst({ where: { slug, published: true }, include: { images: { orderBy: { sort: 'asc' }, take: 1 } } });
     if (!project) return { title: '시공 사례를 찾을 수 없습니다', robots: { index: false, follow: false } };
     const description = (project.description?.trim() || `${project.category} 간판 디자인·제작·시공 사례${project.region ? ` · ${project.region}` : ''}`).slice(0, 160);
-    return { title: project.title, description, alternates: { canonical: `/projects/${encodeURIComponent(slug)}` },
+    return { title: `${project.title} | ${project.region ? project.region + ' ' : ''}${project.category} 시공 사례`, description, alternates: { canonical: `/projects/${encodeURIComponent(slug)}` },
       openGraph: { type: 'article', title: project.title, description, images: project.images[0]?.url ? [{ url: project.images[0].url, alt: project.title }] : [] } };
   } catch { return { title: '간판 시공 사례' }; }
 }
@@ -50,8 +51,35 @@ export default async function Detail({
     notFound();
   }
 
+  const pageUrl = absoluteUrl('/projects/' + encodeURIComponent(project.slug));
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: project.title,
+      headline: project.title,
+      description: project.description?.trim() || `${project.category} 간판 디자인·제작·시공 사례`,
+      url: pageUrl,
+      inLanguage: 'ko-KR',
+      creator: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+      genre: [project.category, ...project.secondaryCategories],
+      ...(project.region ? { spatialCoverage: { '@type': 'Place', name: project.region } } : {}),
+      ...(project.images.length ? { image: project.images.map(image => image.url) } : {}),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '홈', item: absoluteUrl('/') },
+        { '@type': 'ListItem', position: 2, name: '시공 사례', item: absoluteUrl('/projects') },
+        { '@type': 'ListItem', position: 3, name: project.title, item: pageUrl },
+      ],
+    },
+  ];
+
   return (
     <main className="detail-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
 
       {/* PROJECT HEADER */}
       <section className="detail-header">
