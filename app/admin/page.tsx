@@ -143,6 +143,9 @@ export default function Admin() {
   const [uploading, setUploading] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [projectSearch, setProjectSearch] = useState('');
+  const [projectCategory, setProjectCategory] = useState('전체');
+  const [projectPage, setProjectPage] = useState(1);
 
   async function loadData(silent = false) {
     try {
@@ -843,11 +846,29 @@ export default function Admin() {
             </button>
           </form>
 
-          <h3 style={{ marginTop: 40 }}>
-            등록된 사례 ({projects.length})
-          </h3>
-
-          {projects.map(project => (
+          <h3 style={{ marginTop: 40 }}>등록된 사례 ({projects.length})</h3>
+          <div style={{display:'flex',gap:10,flexWrap:'wrap',margin:'16px 0'}}>
+            <input aria-label="시공 사례 검색" placeholder="프로젝트명 · 지역 · 슬러그 검색" value={projectSearch}
+              onChange={e=>{setProjectSearch(e.target.value);setProjectPage(1);}}
+              style={{flex:1,minWidth:220,padding:12,border:'1px solid #ddd',borderRadius:4}} />
+            <select aria-label="시공 사례 카테고리" value={projectCategory}
+              onChange={e=>{setProjectCategory(e.target.value);setProjectPage(1);}}
+              style={{padding:12,border:'1px solid #ddd',borderRadius:4}}>
+              <option>전체</option>{categories.map(cat=><option key={cat}>{cat}</option>)}
+            </select>
+          </div>
+          {(() => {
+            const filtered=projects.filter(p=>
+              (projectCategory==='전체'||p.category===projectCategory||p.secondaryCategories?.includes(projectCategory)) &&
+              [p.title,p.slug,p.region||''].some(s=>s.toLowerCase().includes(projectSearch.trim().toLowerCase()))
+            );
+            const size=15;
+            const pages=Math.max(1,Math.ceil(filtered.length/size));
+            const current=Math.min(projectPage,pages);
+            return <>
+              <p className="muted">검색 결과 {filtered.length}건 · {current}/{pages}페이지</p>
+              {filtered.length===0&&<p>검색 조건에 맞는 사례가 없습니다.</p>}
+              {filtered.slice((current-1)*size,current*size).map(project => (
             <div key={project.id} style={{
               padding: '20px 0',
               borderBottom: '1px solid #ddd',
@@ -890,7 +911,14 @@ export default function Admin() {
                 >삭제</button>
               </div>
             </div>
-          ))}
+              ))}
+              {pages>1&&<nav className="admin-pagination" aria-label="관리자 시공 사례 페이지">
+                <button type="button" disabled={current===1} onClick={()=>setProjectPage(current-1)}>이전</button>
+                {Array.from({length:pages},(_,i)=>i+1).map(n=><button type="button" key={n} aria-current={n===current?'page':undefined} onClick={()=>setProjectPage(n)}>{n}</button>)}
+                <button type="button" disabled={current===pages} onClick={()=>setProjectPage(current+1)}>다음</button>
+              </nav>}
+            </>;
+          })()}
 
           {editing && (
             <form
