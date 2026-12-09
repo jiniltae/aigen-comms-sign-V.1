@@ -6,12 +6,11 @@ import { categories } from '@/lib/data';
 import { absoluteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: '간판 시공 사례 | 채널간판·스카시·돌출간판 제작·시공', description: '아이젠컴즈의 채널간판, 스카시간판, 돌출간판, 플렉스간판 등 실제 제작·시공 포트폴리오를 지역과 간판 종류별로 확인하세요.' };
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ category?: string; page?: string }> }): Promise<Metadata> {
   const { category, page } = await searchParams;
   const activeCategory = category && categories.includes(category) ? category : '전체';
-  const pageNumber = /^\\d+$/.test(page || '') ? Math.max(1, Number(page)) : 1;
+  const pageNumber = /^\d+$/.test(page || '') ? Math.max(1, Number(page)) : 1;
   const params = new URLSearchParams();
   if (activeCategory !== '전체') params.set('category', activeCategory);
   if (pageNumber > 1) params.set('page', String(pageNumber));
