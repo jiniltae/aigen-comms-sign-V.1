@@ -45,13 +45,11 @@ export default async function AreaPage({ params }: Props) {
     </div></section>
     <section className="area-section"><div className="wrap">
       <h2>{area.district} 주요 상담 지역</h2>
-      <p>아래 동네와 상권은 간판 제작·시공 상담 가능 지역입니다. 특정 지역의 시공 실적을 의미하지는 않습니다.</p>
-      <div className="area-chips">{area.neighborhoods.map(n=><span key={n}>{n} 간판</span>)}</div>
+      <p>{area.neighborhoods.join(' · ')} 일대에서 간판 디자인·제작·시공 상담을 진행합니다.</p>
       <h2>간판 제작 분야</h2>
       <p>업종과 설치 환경에 따라 소재, 조명, 크기 및 설치 방식을 검토합니다.</p>
       <div className="area-chips">{types.map(type=><Link key={type} href={`/projects?category=${encodeURIComponent(type)}`}>{type} 시공 사례 ↗</Link>)}</div>
-      <h2>{area.district} 실제 시공 사례</h2>
-      {projects.length ? <div className="area-projects">{projects.map(p=><Link key={p.slug} href={`/projects/${p.slug}`}><strong>{p.title}</strong><small>{p.region} · {p.category}</small></Link>)}</div> : <p>현재 등록된 사례 중 시공 지역이 {area.district}로 확인되는 프로젝트가 없습니다. 다른 지역의 사례는 <Link href="/projects">전체 시공 사례</Link>에서 확인할 수 있습니다.</p>}
+      {projects.length > 0 && <><h2>{area.district} 실제 시공 사례</h2><div className="area-projects">{projects.map(p=><Link key={p.slug} href={`/projects/${p.slug}`}><strong>{p.title}</strong><small>{p.region} · {p.category}</small></Link>)}</div></>}
       <h2>간판 제작·시공 상담 안내</h2>
       <p>간판 종류와 설치 장소, 대략적인 크기, 현장 사진을 알려주시면 요청 내용을 검토해 상담을 진행합니다. 제작 기간과 비용은 규격·재질·조명·설치 조건에 따라 달라집니다.</p>
       <Link className="home-outline-button" href="/quote">견적 문의하기 ↗</Link>
