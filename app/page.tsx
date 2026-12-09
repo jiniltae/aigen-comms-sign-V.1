@@ -1,10 +1,17 @@
 
 
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import { db } from '@/lib/db';
 import { categories } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: '간판 디자인·제작·시공 전문 | 아이젠컴즈 AIGEN COMMS',
+  description: '아이젠컴즈는 채널간판, 스카시간판, 갈바간판, 돌출간판, 창문시트 등 간판 디자인·제작·시공을 진행합니다. 실제 시공 사례를 확인하고 견적을 문의하세요.',
+  alternates: { canonical: '/' },
+};
 
 
 
@@ -51,9 +58,21 @@ where: {
     console.error('Failed to load homepage projects:', error);
   }
 
+  const serviceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: '간판 디자인·제작·시공',
+    description: '채널간판, 스카시간판, 갈바간판, 돌출간판, 창문시트 등 간판 디자인·제작·시공 서비스',
+    serviceType: categories.slice(1),
+    provider: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+    areaServed: { '@type': 'Place', name: '대한민국' },
+    url: absoluteUrl('/'),
+  };
+
   return (
 
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema).replace(/</g, '\\u003c') }} />
       {/* HERO */}
       <section className="home-hero">
         <div className="wrap home-hero-inner">
