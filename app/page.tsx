@@ -9,7 +9,7 @@ import { categories } from '@/lib/data';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: '간판 디자인·제작·시공 전문 | 아이젠컴즈 AIGEN COMMS',
-  description: '아이젠컴즈는 채널간판, 스카시간판, 갈바간판, 돌출간판, 창문시트 등 간판 디자인·제작·시공을 진행합니다. 실제 시공 사례를 확인하고 견적을 문의하세요.',
+  description: '아이젠컴즈는 서울 마포구·영등포구·서대문구·종로구·은평구에서 채널간판, 스카시간판, 돌출간판 등 간판 디자인·제작·시공을 진행합니다. 시공 사례와 견적 문의.',
   alternates: { canonical: '/' },
 };
 
@@ -65,6 +65,7 @@ where: {
     description: '채널간판, 스카시간판, 갈바간판, 돌출간판, 창문시트 등 간판 디자인·제작·시공 서비스',
     serviceType: categories.slice(1),
     provider: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+    areaServed: ['마포구', '영등포구', '서대문구', '종로구', '은평구'].map(name => ({ '@type': 'AdministrativeArea', name: `서울특별시 ${name}` })),
     url: absoluteUrl('/'),
   };
 
@@ -121,6 +122,15 @@ where: {
             <span>SCROLL TO EXPLORE ↓</span>
             <span>SEOUL, SOUTH KOREA</span>
           </div>
+        </div>
+      </section>
+
+      <section className="home-local-service" aria-label="간판 제작 및 시공 가능 지역">
+        <div className="wrap">
+          <p>아이젠컴즈 간판 제작·시공 가능 지역</p>
+          <h2>서울 마포구 · 영등포구 · 서대문구 · 종로구 · 은평구</h2>
+          <p>채널간판, 스카시간판, 돌출간판, 갈바간판 등 간판 디자인부터 제작과 현장 시공까지 상담합니다.</p>
+          <Link href="/quote">간판 제작·시공 견적 문의 ↗</Link>
         </div>
       </section>
 
