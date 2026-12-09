@@ -34,7 +34,7 @@ export default async function Projects({
       where: {
         published: true,
         ...(activeCategory !== '전체'
-          ? { category: activeCategory }
+          ? { OR: [{ category: activeCategory }, { secondaryCategories: { has: activeCategory } }] }
           : {}),
       },
       include: {
