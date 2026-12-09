@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { serviceAreas } from '@/lib/service-areas';
 import { db } from '@/lib/db';
 import { categories } from '@/lib/data';
 
@@ -130,6 +131,7 @@ where: {
           <p>아이젠컴즈 간판 제작·시공 가능 지역</p>
           <h2>서울 마포구 · 영등포구 · 서대문구 · 종로구 · 은평구</h2>
           <p>채널간판, 스카시간판, 돌출간판, 갈바간판 등 간판 디자인부터 제작과 현장 시공까지 상담합니다.</p>
+          <div className="area-chips">{serviceAreas.map(area => <Link key={area.slug} href={`/areas/${area.slug}`}>{area.district} 간판 ↗</Link>)}</div>
           <Link href="/quote">간판 제작·시공 견적 문의 ↗</Link>
         </div>
       </section>
