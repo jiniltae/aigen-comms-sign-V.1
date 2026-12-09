@@ -64,7 +64,7 @@ export default async function Detail({
           <div className="detail-header-main">
             <div>
               <p className="detail-category">
-                {project.category}
+                {[project.category, ...project.secondaryCategories].join(' · ')}
                 {project.region ? ` / ${project.region}` : ''}
               </p>
 
@@ -82,7 +82,7 @@ export default async function Detail({
           <div className="detail-info-grid">
             <div>
               <span>CATEGORY</span>
-              <strong>{project.category}</strong>
+              <strong>{[project.category, ...project.secondaryCategories].join(' · ')}</strong>
             </div>
 
             <div>

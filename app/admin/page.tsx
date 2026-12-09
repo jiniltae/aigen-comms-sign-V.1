@@ -15,6 +15,7 @@ type Project = {
   slug: string;
   title: string;
   category: string;
+  secondaryCategories: string[];
   region: string | null;
   description: string;
   published: boolean;
@@ -38,14 +39,8 @@ type Tab = 'dashboard' | 'projects' | 'inquiries';
 type PhotoTarget = 'new' | 'edit';
 
 const categories = [
-  '채널간판',
-  '스카시간판',
-  '플렉스간판',
-  '갈바간판',
-  '돌출간판',
-  '어닝',
-  '현수막',
-  '실내사인',
+  '채널간판', '스카시간판', '플렉스간판', '갈바간판', '돌출간판',
+  '어닝', '현수막', '실내사인', '스텐실간판', '창문시트',
 ];
 
 const statusNames: Record<string, string> = {
@@ -139,6 +134,8 @@ export default function Admin() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [editing, setEditing] = useState<Project | null>(null);
+  const [newPrimary, setNewPrimary] = useState(categories[0]);
+  const [editPrimary, setEditPrimary] = useState(categories[0]);
   const [newPhotos, setNewPhotos] = useState<Photo[]>([]);
   const [editPhotos, setEditPhotos] = useState<Photo[]>([]);
   const [busy, setBusy] = useState(false);
@@ -432,6 +429,7 @@ export default function Admin() {
           slug: String(f.get('slug')),
           title: String(f.get('title')),
           category: String(f.get('category')),
+          secondaryCategories: f.getAll('secondaryCategories').map(String).filter(c => c !== String(f.get('category'))),
           region: String(f.get('region') || ''),
           description: String(f.get('description') || ''),
           published: true,
@@ -442,6 +440,7 @@ export default function Admin() {
       if (!r.ok) throw new Error('등록 실패: 영문 주소 중복 등을 확인하세요.');
 
       form.reset();
+      setNewPrimary(categories[0]);
       setNewPhotos([]);
       await loadData();
       setMessage('시공 사례 등록 완료');
@@ -456,6 +455,8 @@ export default function Admin() {
 
   function startEdit(project: Project) {
     setEditing(project);
+    setEditPrimary(project.category);
+    window.setTimeout(() => document.getElementById('project-edit-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
     setEditPhotos(
       [...project.images].sort(
         (a, b) => (a.sort ?? 0) - (b.sort ?? 0)
@@ -481,6 +482,7 @@ export default function Admin() {
             slug: String(f.get('slug')),
             title: String(f.get('title')),
             category: String(f.get('category')),
+            secondaryCategories: f.getAll('secondaryCategories').map(String).filter(c => c !== String(f.get('category'))),
             region: String(f.get('region') || ''),
             description: String(f.get('description') || ''),
             images: editPhotos.map(({ url, alt }) => ({ url, alt })),
@@ -793,10 +795,20 @@ export default function Admin() {
             <label>프로젝트명</label>
             <input name="title" required minLength={2} maxLength={150} />
 
-            <label>간판 종류</label>
-            <select name="category">
+            <label>대표 카테고리 (1개)</label>
+            <select name="category" value={newPrimary} onChange={e => setNewPrimary(e.target.value)}>
               {categories.map(c => <option key={c}>{c}</option>)}
             </select>
+
+            <label>부카테고리 (중복 선택 가능)</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, margin: '8px 0 20px' }}>
+              {categories.filter(c => c !== newPrimary).map(c => (
+                <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                  <input type="checkbox" name="secondaryCategories" value={c} /> {c}
+                </label>
+              ))}
+            </div>
+
 
             <label>시공 지역</label>
             <input name="region" maxLength={100} />
@@ -828,7 +840,7 @@ export default function Admin() {
               <strong>{project.title}</strong>
 
               <p>
-                {project.category}
+                {[project.category, ...(project.secondaryCategories || [])].join(' · ')}
                 {' · '}
                 {project.region || '지역 미입력'}
                 {' · '}
@@ -891,16 +903,26 @@ export default function Admin() {
                 maxLength={150}
               />
 
-              <label>간판 종류</label>
+              <label>대표 카테고리 (1개)</label>
               <select
                 name="category"
-                defaultValue={editing.category}
+                value={editPrimary}
+                onChange={e => setEditPrimary(e.target.value)}
               >
                 {!categories.includes(editing.category) && (
                   <option>{editing.category}</option>
                 )}
                 {categories.map(c => <option key={c}>{c}</option>)}
               </select>
+
+              <label>부카테고리 (중복 선택 가능)</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, margin: '8px 0 20px' }}>
+                {categories.filter(c => c !== editPrimary).map(c => (
+                  <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                    <input type="checkbox" name="secondaryCategories" value={c} defaultChecked={editing.secondaryCategories?.includes(c)} /> {c}
+                  </label>
+                ))}
+              </div>
 
               <label>시공 지역</label>
               <input

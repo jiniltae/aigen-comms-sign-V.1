@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { isAdmin, unauthorized } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { categories } from '@/lib/data';
 
 export const runtime = 'nodejs';
 
@@ -14,7 +15,8 @@ const imageSchema = z.object({
 const schema = z.object({
   slug: z.string().regex(/^[a-z0-9-]{3,80}$/),
   title: z.string().min(2).max(150),
-  category: z.string().min(1).max(50),
+  category: z.enum(categories.slice(1) as [string,...string[]]),
+  secondaryCategories: z.array(z.string()).max(9),
   region: z.string().max(100).nullable().optional(),
   description: z.string().max(5000),
   published: z.boolean(),
@@ -58,6 +60,13 @@ export async function PATCH(
   }
 
   const { images, ...fields } = parsed.data;
+  if (fields.secondaryCategories !== undefined || fields.category !== undefined) {
+    const existing = await db.project.findUnique({ where: { id }, select: { category: true, secondaryCategories: true } });
+    if (!existing) return NextResponse.json({ error: '프로젝트를 찾을 수 없습니다.' }, { status: 404 });
+    const primary = fields.category ?? existing.category;
+    const secondary = fields.secondaryCategories ?? existing.secondaryCategories;
+    if (secondary.some(c => !categories.slice(1).includes(c) || c === primary) || new Set(secondary).size !== secondary.length) return NextResponse.json({ error: '부카테고리는 대표 카테고리를 제외하고 중복 없이 선택하세요.' }, { status: 400 });
+  }
 
   try {
     const project = await db.$transaction(async tx => {
