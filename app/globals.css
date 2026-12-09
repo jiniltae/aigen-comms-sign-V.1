@@ -1934,3 +1934,13 @@ body { -webkit-font-smoothing:antialiased; }
 .detail-lightbox-content button{flex:0 0 44px;width:44px;height:48px;border:1px solid #777;background:#262626;color:white;font-size:32px;cursor:pointer}
 .detail-lightbox>p{font-size:12px;color:#bbb;text-align:center;margin-top:12px}
 @media(max-width:768px){.detail-gallery-list{grid-template-columns:1fr}.detail-gallery-list .detail-figure,.detail-gallery-list .detail-figure:last-child:nth-child(even){grid-column:auto}.detail-lightbox{padding:12px}.detail-lightbox-content{gap:5px}.detail-lightbox-content button{flex-basis:30px;width:30px}.detail-lightbox-content img{max-width:calc(100% - 70px)}.detail-lightbox-toolbar{gap:10px}}
+
+/* Portfolio pagination and navigation loading */
+.portfolio-pagination,.admin-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:40px 0 12px}
+.portfolio-pagination a,.admin-pagination button{display:inline-flex;justify-content:center;align-items:center;min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #d6d6d3;background:#fff;color:#171717;border-radius:3px;font-size:14px;font-weight:700}
+.portfolio-pagination a:hover,.admin-pagination button:hover:not(:disabled){border-color:#171717}
+.portfolio-pagination a.active,.admin-pagination button[aria-current=page]{background:#171717;color:#fff;border-color:#171717}
+.page-loading{min-height:50vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;font-weight:600;color:#555}
+.page-loading-spinner{width:38px;height:38px;border:3px solid #dededb;border-top-color:#ff5a36;border-radius:50%;animation:aigen-loading-spin .75s linear infinite}
+@keyframes aigen-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.page-loading-spinner{animation:none;border-top-color:#ff5a36}}
