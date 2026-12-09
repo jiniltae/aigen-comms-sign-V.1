@@ -263,18 +263,31 @@ export default function Admin() {
           throw new Error(`${file.name}: 파일 형식 또는 크기 오류`);
         }
 
-        const form = new FormData();
-        form.append('file', file);
-
-        const r = await fetch('/api/admin/upload', {
+        const signed = await fetch('/api/admin/upload-url', {
           method: 'POST',
-          body: form,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: file.name, size: file.size, type: file.type }),
         });
+        const result = await signed.json();
+        if (!signed.ok) {
+          throw new Error(result.error || '업로드 주소 발급 실패');
+        }
 
-        const result = await r.json();
-
-        if (!r.ok) {
-          throw new Error(result.error || '사진 업로드 실패');
+        let uploadedResponse: Response;
+        try {
+          uploadedResponse = await fetch(result.uploadUrl, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': file.type,
+              'Cache-Control': 'public,max-age=31536000,immutable',
+            },
+            body: file,
+          });
+        } catch {
+          throw new Error('R2 직접 업로드 연결 실패: CORS 설정을 확인하세요.');
+        }
+        if (!uploadedResponse.ok) {
+          throw new Error('R2 사진 업로드 실패 (' + uploadedResponse.status + ')');
         }
 
         uploaded.push({
