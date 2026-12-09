@@ -2,6 +2,8 @@
 import './globals.css';
 import Link from 'next/link';
 import MobileNav from './components/MobileNav';
+import NavigationProgress from './components/NavigationProgress';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { SITE_URL, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
@@ -28,6 +30,7 @@ export default function Layout({
   return (
     <html lang="ko">
       <body>
+        <Suspense fallback={null}><NavigationProgress /></Suspense>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org', '@type': 'Organization',
           name: '아이젠컴즈', alternateName: 'AIGEN COMMS', url: SITE_URL,
